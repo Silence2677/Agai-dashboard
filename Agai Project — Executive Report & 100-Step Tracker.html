@@ -1,0 +1,1097 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>«Agai» Project — Executive Report & 100-Step Tracker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+    .card-shadow {
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 8px 24px -12px rgba(15, 23, 42, 0.08);
+    }
+    .card-hover {
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+    .card-hover:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06), 0 12px 28px -12px rgba(30, 41, 59, 0.14);
+    }
+    .progress-fill {
+      transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 999px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    @keyframes slideUp {
+      from { transform: translateY(14px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast-enter { animation: slideUp 0.22s ease forwards; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- ==================== ШАПКА (HEADER) ==================== -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+      <!-- Логотип и название -->
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-slate-900 via-indigo-900 to-blue-700 flex items-center justify-center shadow-md shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l9-5-9-5-9 5 9 5z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 14l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900" data-i18n="headerTitle">«Agai» Project — Executive Report</h1>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-slate-900 text-white">100 Steps</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-500 truncate" data-i18n="headerSubtitle">ЖИ агенттерин мектеп мугалимдерине куруу — 2026</p>
+        </div>
+      </div>
+
+      <!-- Переключатели: Режим, Язык, Экспорт -->
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <button id="btnModeInvestor" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm" data-i18n="modeInvestor">Обзор для инвесторов</button>
+          <button id="btnModeAdmin" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900" data-i18n="modeAdmin">Рабочий трекер (Админ)</button>
+        </div>
+
+        <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200">
+          <button id="btnLangRU" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-slate-900 text-white shadow-sm">RU</button>
+          <button id="btnLangKY" class="px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">KY</button>
+        </div>
+
+        <button id="btnExportCSV" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition-colors">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          <span data-i18n="exportBtn">Экспорт CSV</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== ОСНОВНОЙ КОНТЕНТ ==================== -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-6 sm:space-y-8">
+
+    <!-- Баннер режима Админа -->
+    <div id="adminBanner" class="hidden rounded-2xl bg-indigo-50 border border-indigo-200 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 text-sm text-indigo-950">
+        <span class="w-7 h-7 rounded-lg bg-indigo-600 text-white flex items-center justify-center shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+        </span>
+        <div>
+          <span class="font-bold" data-i18n="adminBannerTitle">Режим редактирования:</span>
+          <span class="text-indigo-900/80 ml-1" data-i18n="adminBannerDesc">Отмечайте шаги, добавляйте заметки (Эскертүү) и управляйте рисками — всё сохраняется в localStorage и сразу видно инвесторам.</span>
+        </div>
+      </div>
+      <button id="btnResetProgress" class="self-start sm:self-auto px-3 py-1.5 rounded-lg bg-white border border-red-200 text-red-700 hover:bg-red-50 text-xs font-semibold transition-colors" data-i18n="resetBtn">Сбросить прогресс</button>
+    </div>
+
+    <!-- ==================== РЕЖИМ 1: ОБЗОР ДЛЯ ИНВЕСТОРОВ ==================== -->
+    <div id="investorView" class="space-y-6 sm:space-y-8">
+      <!-- Executive Summary + Круговая диаграмма -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+        <!-- Левая карточка: Статус + Общий процент + Donut -->
+        <div class="lg:col-span-6 bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-7 card-shadow flex flex-col justify-between gap-6">
+          <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600" data-i18n="summaryEyebrow">Executive Summary</span>
+              <h2 class="text-xl sm:text-2xl font-bold text-slate-900 mt-1" data-i18n="summaryTitle">Готовность проекта</h2>
+              <p class="text-xs text-slate-500 mt-1" id="lastUpdatedInvestor">Обновлено: 28.12.2026</p>
+            </div>
+            <div class="flex flex-col items-start sm:items-end gap-1.5">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400" data-i18n="trafficLightLabel">Статус проекта</span>
+              <div id="statusBadge" class="inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold border">
+                <span id="statusDot" class="w-2.5 h-2.5 rounded-full"></span>
+                <span id="statusText">В графике</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row items-center gap-6">
+            <!-- Chart.js Donut -->
+            <div class="relative w-40 h-40 shrink-0">
+              <canvas id="donutChart"></canvas>
+              <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                <span id="donutPercent" class="text-3xl font-extrabold text-slate-900">0%</span>
+                <span class="text-[11px] font-medium text-slate-500" data-i18n="readinessSub">готовности</span>
+              </div>
+            </div>
+
+            <div class="flex-1 w-full space-y-4">
+              <div class="grid grid-cols-3 gap-2.5">
+                <div class="rounded-2xl bg-slate-50 border border-slate-100 p-3 text-center">
+                  <div id="statDone" class="text-2xl font-extrabold text-emerald-600">0</div>
+                  <div class="text-[11px] font-medium text-slate-500" data-i18n="statDone">Выполнено</div>
+                </div>
+                <div class="rounded-2xl bg-slate-50 border border-slate-100 p-3 text-center">
+                  <div id="statPending" class="text-2xl font-extrabold text-slate-800">100</div>
+                  <div class="text-[11px] font-medium text-slate-500" data-i18n="statPending">Осталось</div>
+                </div>
+                <div class="rounded-2xl bg-slate-50 border border-slate-100 p-3 text-center">
+                  <div class="text-2xl font-extrabold text-indigo-700">100</div>
+                  <div class="text-[11px] font-medium text-slate-500" data-i18n="statTotal">Всего</div>
+                </div>
+              </div>
+              <div>
+                <div class="flex justify-between text-xs font-semibold text-slate-600 mb-1.5">
+                  <span data-i18n="overallBarLabel">Общий прогресс (из 100 шагов)</span>
+                  <span id="overallRatioText" class="text-slate-900">0 / 100</span>
+                </div>
+                <div class="w-full h-3 bg-slate-100 rounded-full overflow-hidden">
+                  <div id="overallBarFill" class="progress-fill h-full bg-gradient-to-r from-slate-900 via-indigo-700 to-blue-600 rounded-full" style="width:0%"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Правая карточка: Столбчатая диаграмма по 5 этапам -->
+        <div class="lg:col-span-6 bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-7 card-shadow flex flex-col">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600" data-i18n="chartEyebrow">Аналитика этапов</span>
+              <h3 class="text-base sm:text-lg font-bold text-slate-900 mt-0.5" data-i18n="chartTitle">Выполнение по 5 этапам (%)</h3>
+            </div>
+            <span class="text-[11px] font-semibold text-slate-500 bg-slate-50 px-2.5 py-1 rounded-full border border-slate-200">Chart.js</span>
+          </div>
+          <div class="relative flex-1 min-h-[210px] w-full">
+            <canvas id="barChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4 карточки ключевых метрик -->
+      <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        <div class="bg-white rounded-3xl border border-slate-200/80 p-5 card-shadow card-hover">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500" data-i18n="kpi1Label">Стартовый бюджет</span>
+            <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-800 flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+            </span>
+          </div>
+          <div class="mt-3 text-2xl sm:text-3xl font-extrabold text-slate-900">550 000 сом</div>
+          <p class="mt-2 text-xs text-slate-500" data-i18n="kpi1Sub">ФОТ 2 мес.: 400 000 сом</p>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200/80 p-5 card-shadow card-hover">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500" data-i18n="kpi2Label">Срок окупаемости</span>
+            <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" /></svg>
+            </span>
+          </div>
+          <div class="mt-3 text-2xl sm:text-3xl font-extrabold text-slate-900" data-i18n="kpi2Value">3 месяца</div>
+          <p class="mt-2 text-xs font-semibold text-emerald-700 bg-emerald-50 inline-block px-2.5 py-0.5 rounded-full" data-i18n="kpi2Sub">+140 тыс. сом/мес</p>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200/80 p-5 card-shadow card-hover">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500" data-i18n="kpi3Label">Месячная норма</span>
+            <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+            </span>
+          </div>
+          <div class="mt-3 text-2xl sm:text-3xl font-extrabold text-slate-900">330–350</div>
+          <p class="mt-2 text-xs text-slate-500" data-i18n="kpi3Sub">учителей в месяц</p>
+        </div>
+
+        <div class="bg-white rounded-3xl border border-slate-200/80 p-5 card-shadow card-hover">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-semibold text-slate-500" data-i18n="kpi4Label">Маржа</span>
+            <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-700 flex items-center justify-center">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" /></svg>
+            </span>
+          </div>
+          <div class="mt-3 text-2xl sm:text-3xl font-extrabold text-slate-900">65%</div>
+          <p class="mt-2 text-xs text-slate-500" data-i18n="kpi4Sub">ARPU 1 400 сом</p>
+        </div>
+      </section>
+
+      <!-- 5 карточек этапов -->
+      <section>
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-indigo-600" data-i18n="roadmapEyebrow">Дорожная карта</span>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-0.5" data-i18n="roadmapTitle">5 этапов реализации (по 20 шагов)</h2>
+          </div>
+        </div>
+        <div id="stagesGridInvestor" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4"></div>
+      </section>
+
+      <!-- Proof of Work + Риски и блокеры -->
+      <section class="grid grid-cols-1 lg:grid-cols-2 gap-5 sm:gap-6">
+        <!-- Proof of Work -->
+        <div class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 card-shadow">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base sm:text-lg font-bold text-slate-900" data-i18n="proofTitle">Последние выполненные шаги (Proof of Work)</h3>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-100">Live</span>
+          </div>
+          <div id="proofList" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Риски и блокеры -->
+        <div class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 card-shadow">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base sm:text-lg font-bold text-slate-900" data-i18n="risksTitle">Риски и блокеры</h3>
+            <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-100" data-i18n="risksBadge">Внимание</span>
+          </div>
+          <div id="risksListInvestor" class="space-y-2.5"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ==================== РЕЖИМ 2: РАБОЧИЙ ТРЕКЕР (АДМИН) ==================== -->
+    <div id="adminView" class="hidden space-y-6">
+      <!-- Управление светофором и рисками -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <!-- Светофор -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/80 p-5 card-shadow">
+          <h3 class="text-sm font-bold text-slate-900 mb-3" data-i18n="adminStatusTitle">Светофор статуса для инвесторов</h3>
+          <div class="grid grid-cols-3 gap-2">
+            <button data-set-status="ontrack" class="admin-status-btn px-3 py-2.5 rounded-xl text-xs font-bold border transition-all" data-i18n="statusOnTrack">В графике</button>
+            <button data-set-status="risk" class="admin-status-btn px-3 py-2.5 rounded-xl text-xs font-bold border transition-all" data-i18n="statusRisk">Есть риск</button>
+            <button data-set-status="action" class="admin-status-btn px-3 py-2.5 rounded-xl text-xs font-bold border transition-all" data-i18n="statusAction">Требует решения</button>
+          </div>
+          <p class="text-[11px] text-slate-500 mt-3" data-i18n="adminStatusHint">Переключение мгновенно обновляет статус на главном экране для инвесторов.</p>
+        </div>
+
+        <!-- Редактирование рисков -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/80 p-5 card-shadow">
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-sm font-bold text-slate-900" data-i18n="adminRisksTitle">Управление рисками и блокерами</h3>
+          </div>
+          <form id="addRiskForm" class="flex flex-col sm:flex-row gap-2 mb-3">
+            <input id="newRiskText" type="text" required placeholder="Добавить риск или блокер..."
+              class="flex-1 px-3.5 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+            <select id="newRiskLevel" class="px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs font-semibold">
+              <option value="high" data-i18n="riskHigh">Высокий</option>
+              <option value="medium" data-i18n="riskMedium">Средний</option>
+            </select>
+            <button type="submit" class="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold transition-colors" data-i18n="addBtn">Добавить</button>
+          </form>
+          <div id="risksListAdmin" class="space-y-2 max-h-36 overflow-y-auto custom-scroll pr-1"></div>
+        </div>
+      </section>
+
+      <!-- Трекер всех 100 шагов -->
+      <section class="bg-white rounded-3xl border border-slate-200/80 p-5 sm:p-6 card-shadow">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900" data-i18n="trackerTitle">Рабочий трекер — все 100 шагов</h2>
+            <p class="text-xs text-slate-500 mt-0.5" data-i18n="trackerSubtitle">Оригинальные формулировки заданий и KPI из CSV-файла</p>
+          </div>
+          <span id="filteredCounter" class="self-start sm:self-auto px-3 py-1.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold">100 / 100</span>
+        </div>
+
+        <!-- Поиск и фильтры -->
+        <div class="flex flex-col xl:flex-row gap-3 mb-5">
+          <div class="relative flex-1">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+            <input id="searchInput" type="text" placeholder="Поиск по №, заданию, ответственному или KPI..."
+              class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30" />
+          </div>
+
+          <div id="stageFilters" class="flex items-center gap-1.5 overflow-x-auto pb-1 xl:pb-0 custom-scroll"></div>
+
+          <div class="inline-flex bg-slate-100 p-1 rounded-xl border border-slate-200 shrink-0 self-start">
+            <button data-sfilter="all" class="sfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm" data-i18n="filterAll">Все</button>
+            <button data-sfilter="done" class="sfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">Аткарылды</button>
+            <button data-sfilter="pending" class="sfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">Аткарылбады</button>
+          </div>
+        </div>
+
+        <!-- Список шагов -->
+        <div id="stepsList" class="space-y-2.5 max-h-[680px] overflow-y-auto pr-1 custom-scroll"></div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200/80 py-4 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>«Agai» Project • Executive Report & 100-Step Tracker (2026)</div>
+      <div data-i18n="footerRight">Автосохранение в localStorage браузера</div>
+    </div>
+  </footer>
+
+  <!-- Модальное окно для заметки / ссылки (Эскертүү) -->
+  <div id="noteModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl border border-slate-200">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="text-base font-bold text-slate-900" id="noteModalTitle">Эскертүү / Заметка к шагу</h3>
+        <button id="btnCloseNoteModal" class="w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center text-slate-500">✕</button>
+      </div>
+      <p id="noteModalStepDesc" class="text-xs text-slate-500 mb-3 line-clamp-2"></p>
+      <textarea id="noteTextarea" rows="4" placeholder="Ссылка на документ, фото, договор или комментарий..."
+        class="w-full px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500/30"></textarea>
+      <div class="flex justify-end gap-2 mt-4">
+        <button id="btnCancelNote" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold" data-i18n="cancelBtn">Отмена</button>
+        <button id="btnSaveNote" class="px-5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold" data-i18n="saveBtn">Сохранить</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Тост-уведомления -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2"></div>
+
+  <script>
+    // ==================== ВСЕ 100 РЕАЛЬНЫХ ЗАДАНИЙ ИЗ CSV ====================
+    const RAW_CSV_STEPS = [
+      "1|1-баскыч|1-жума|Башкы ментор|Долбоордун уставын, 550 000 сомдук старттык бюджетти жана 3 айда өзүн актоо максаттарын бекитүү|Бекитилген долбоор паспорту",
+      "2|1-баскыч|1-жума|Башкы ментор|Университеттин IT факультетинен эң мыкты 3–5 студентти ассистенттик кызматка тандоо үчүн сынак өткөрүү|15+ талапкер кабыл алынды",
+      "3|1-баскыч|1-жума|Башкы ментор|Тандалган 3–5 IT ассистент менен келишим түзүү (2 айлык айлык акы фонду — 400 000 сом)|3–5 ассистент ишке киришти",
+      "4|1-баскыч|1-жума|Башкы ментор|Команданын өндүрүмдүүлүк стандартын бекитүү: 1 ассистент күнүнө 5 мугалим, 3 ассистент — 15 мугалим|KPI регламенти кол коюлду",
+      "5|1-баскыч|1-жума|IT ассистенттер|OpenAI жана Anthropic API аккаунттарын ачуу, 40 000 сомдук баштапкы токен бюджетин жүктөө|API ачкычтар активдештирилди",
+      "6|1-баскыч|1-жума|Башкы ментор + IT|1-агент: «Сабак план агенти» — КР Билим берүү министрлигинин стандартында КТП жана күнүмдүк план шаблонун түзүү|План 2 мүнөттө түзүлөт",
+      "7|1-баскыч|1-жума|Башкы ментор + IT|2-агент: «Тест & Баалоо агенти» — предметтик тесттерди түзүү жана жоопторду автоматтык текшерүү промптун жазуу|Тест генератору тесттен өттү",
+      "8|1-баскыч|1-жума|IT ассистенттер|3-агент: «Слайд & Визуал агенти» — сабакка керектүү презентация структурасын жана сүрөттөрдү даярдоо модулун куруу|Слайд агенти даяр",
+      "9|1-баскыч|2-жума|Башкы ментор + IT|4-агент: «План & Отчет агенти» — мектеп жетекчилигине жана РОНОго берилүүчү отчетторду автоматташтыруу|Отчет шаблону даяр",
+      "10|1-баскыч|2-жума|IT ассистенттер|5-агент: «Электрондук кат агенти» — расмий каттарды сорттоо жана сылык кыргызча/орусча жооп даярдоо куралын түзүү|Кат агенти ишке кирди",
+      "11|1-баскыч|2-жума|IT ассистенттер|6-агент: «Каржы & Ата-эне агенти» — класс бюджетин эсептөө жана ата-энелерге маалымат жиберүү ботун туташтыруу|6-агент толук бүттү",
+      "12|1-баскыч|2-жума|IT ассистенттер|Мугалимдердин техникалык коркунучун жоюу үчүн бардык 6 агентти жөнөкөй WhatsApp жана Telegram интерфейсине интеграциялоо|Чат-бот интерфейс даяр",
+      "13|1-баскыч|2-жума|Башкы ментор|3–5 ассистентти 6 агентти мугалимдердин смартфон жана ноутбуктарына 15 мүнөттө орнотуу боюнча окутуу|Ассистенттер экзамен тапшырды",
+      "14|1-баскыч|2-жума|Башкы ментор|Тарифтик пакеттерди юридикалык бекитүү: Жеке тариф (1 500 сом — 3 агент + 1 ай колдоо)|Жеке келишим шаблону даяр",
+      "15|1-баскыч|2-жума|Башкы ментор|Корпоративдик «Мектеп пакети» келишимин бекитүү (35 000 сом — 25–30 мугалимге офлайн тренинг + агенттер)|B2B/B2G келишим даяр",
+      "16|1-баскыч|2-жума|Башкы ментор|Ай сайынкы «SaaS тейлөө» жазылуу келишимин даярдоо (300 сом/ай — агенттерди жаңылоо жана API токендик тейлөө)|SaaS биллинг эрежеси бекитилди",
+      "17|1-баскыч|2-жума|Башкы ментор|Мектеп директорлору үчүн «Агаi» долбоорунун расмий Коммерциялык сунушун (КП) жана презентациясын басып чыгаруу|50 даана КП даярдалды",
+      "18|1-баскыч|2-жума|IT ассистенттер|Мугалимдер үчүн кыргыз тилиндеги кыскача 1 беттик «Колдонуу нускамасын» (памятка) даярдоо|PDF жана кагаз нускама даяр",
+      "19|1-баскыч|2-жума|Башкы ментор|Маркетинг жана транспорт бюджетин (80 000 сом) бөлүштүрүү жана Бишкектеги алгачкы 15 мектептин тизмесин түзүү|Маршруттук карта түзүлдү",
+      "20|1-баскыч|2-жума|Бүткүл команда|1 университеттин 5 окутуучусуна пилоттук тест өткөрүп, агенттердин иштөө ылдамдыгын текшерүү|Даярдык баскычы 100% бүттү",
+      "21|2-баскыч|3-жума|Башкы ментор|Бишкек шаарындагы алгачкы 4 пилоттук мектептин директорлору менен жеке жолугушуу өткөрүү|4 мектеп менен макулдашуу",
+      "22|2-баскыч|3-жума|Башкы ментор|Ар бир мектептен жеринен уюштуруу иштерин жүргүзүүчү «Мектеп координаторун» дайындоо|4 мектеп координатору бекитилди",
+      "23|2-баскыч|4-жума|Башкы ментор + 3 ассистент|№1 пилоттук мектепте 30 мугалимге офлайн тренинг өткөрүү жана жеке ЖИ агенттерин орнотуу|30 мугалим кошулду",
+      "24|2-баскыч|4-жума|Башкы ментор + 3 ассистент|№2 пилоттук мектепте 30 мугалимге тренинг өткөрүү жана күнүмдүк регламентти (09:00–18:00) сыноо|Жалпы 60 мугалим камтылды",
+      "25|2-баскыч|4-жума|IT ассистенттер|Алгачкы 60 мугалимден кайра байланыш чогултуп, КТП жана тест генераторлорунун промптторун жакшыртуу|Промпттор 2.0 версиясына өттү",
+      "26|2-баскыч|5-жума|Башкы ментор|Бишкектеги кийинки 6 мектеп (№3–№8 мектептер) менен «Мектеп пакети» келишимдерине кол коюу|6 жаңы келишим (210 000 сом)",
+      "27|2-баскыч|5-жума|3–5 ассистент|№3 жана №4 мектептерде (60 мугалим) күнүнө 15 мугалимдик норма менен агенттерди орнотуу|Жалпы 120 мугалим камтылды",
+      "28|2-баскыч|6-жума|3–5 ассистент|№5 жана №6 мектептерде (60 мугалим) практикалык окутуу жана жеке ассистенттерди туташтыруу|Жалпы 180 мугалим камтылды",
+      "29|2-баскыч|6-жума|Башкы ментор|1-айдын каржылык жыйынтыгын чыгаруу: пилоттук этаптын чыгым-киреше балансын (-120 000 сом) талдоо|1-ай отчету тапшырылды",
+      "30|2-баскыч|6-жума|IT ассистенттер|1-айда кошулган 180 мугалимдин API токен сарпталышын текшерүү жана лимиттерди оптималдаштыруу|Токен чыгымы көзөмөлдө",
+      "31|2-баскыч|7-жума|3–5 ассистент|№7 жана №8 мектептерде (60 мугалим) офлайн тренинг өткөрүү жана агенттерди орнотуу|Жалпы 240 мугалим камтылды",
+      "32|2-баскыч|7-жума|Башкы ментор|№9 жана №10 мектептер менен келишим түзүү жана Мектеп координаторлорун ишке тартуу|10 пилоттук мектеп толукталды",
+      "33|2-баскыч|8-жума|3–5 ассистент|№9 жана №10 мектептердин 70+ мугалимине агенттерди орнотуу — 300+ мугалимдик чекке жетүү|310+ мугалим кошулду",
+      "34|2-баскыч|8-жума|Мектеп координатору|Мугалимдер арасында сурамжылоо жүргүзүү: жумасына 15+ саат убакыт үнөмдөлгөнүн тастыктоо|70% убакыт үнөмдөлүү тастыкталды",
+      "35|2-баскыч|8-жума|Башкы ментор|10 мектептин мугалимдеринен эмоционалдык чарчоо 80%га азайганы тууралуу 10 видео-пикир (кейс) тартуу|10 видео-кейс даярдалды",
+      "36|2-баскыч|8-жума|Башкы ментор|Instagram жана TikTok баракчаларын ачып, мугалимдердин реалдуу пикирлерин жана 1 мүнөттүк лайфхактарды жарыялоо|Соцтармактар ишке кирди",
+      "37|2-баскыч|8-жума|IT ассистенттер|Алгачкы 150 мугалимдин 1 айлык акысыз колдоо мөөнөтү аяктагандыгын эскертүү системасын иштетүү|Авто-эскертүү жөнөтүлдү",
+      "38|2-баскыч|8-жума|Башкы ментор + Координатор|Алгачкы мугалимдерди ай сайынкы 300 сомдук SaaS тейлөө жазылуусуна өткөрүүнү баштоо|Алгачкы 100+ SaaS төлөмү",
+      "39|2-баскыч|8-жума|Башкы ментор|2-айдын каржылык жыйынтыгын чыгаруу: нөлдүк чектен өтүп +30 000 сом таза пайдага чыгуу|Нөлдүк чек (+30 000 сом) ашылды",
+      "40|2-баскыч|8-жума|Бүткүл команда|Бишкек пилотунун жыйынтыгы боюнча методологияны жаңылоо жана Чүй облусуна чыгууга даярдануу|2-баскыч 100% аткарылды",
+      "41|3-баскыч|9-жума (3-ай)|Башкы ментор|Бишкек пилотундагы бардык 300+ мугалимди 300 сом/ай SaaS тейлөө пакетине толук өткөрүү|90 000+ сом/ай кайталануучу киреше",
+      "42|3-баскыч|9-жума (3-ай)|Башкы ментор|Чүй облусунун Аламүдүн жана Сокулук райондорундагы 15 айылдык мектептин тизмесин түзүү|Чүй маршруту бекитилди",
+      "43|3-баскыч|9-жума (3-ай)|Башкы ментор|Аламүдүн районундагы 5 мектептин директорлору менен жолугуп, «Мектеп пакети» келишимдерин түзүү|5 мектеп (175 000 сом)",
+      "44|3-баскыч|10-жума (3-ай)|3–5 ассистент|Таш-Дөбө, Лебединовка жана Кой-Таш айылдарындагы мектептерде (120 мугалим) агенттерди орнотуу|120 айылдык мугалим кошулду",
+      "45|3-баскыч|10-жума (3-ай)|Башкы ментор|Сокулук районундагы 5 мектеп менен келишим түзүү жана Мектеп координаторлорун дайындоо|5 мектеп (175 000 сом)",
+      "46|3-баскыч|11-жума (3-ай)|3–5 ассистент|Сокулук районунун мектептеринде (130 мугалим) күнүнө 15 мугалим нормасы менен тренинг өткөрүү|Жалпы 250 мугалим Чүйдөн кошулду",
+      "47|3-баскыч|11-жума (3-ай)|Башкы ментор|Ысык-Ата жана Кант аймактарындагы 3–5 мектепке чыгуу жана жеке тарифтерди (1 500 сом) сатуу|100 мугалим кошулду",
+      "48|3-баскыч|11-жума (3-ай)|Башкы ментор|3-айдын өндүрүмдүүлүк нормасын аткаруу: айына 330–350 жаңы мугалимди системага кошуу|350 мугалим/ай нормасы аткарылды",
+      "49|3-баскыч|12-жума (3-ай)|Башкы ментор|Айлык акча айланууну 420 000+ сомго жеткирүү жана бардык төлөмдөрдү эсепке алуу|420 000+ сом айлык айлануу",
+      "50|3-баскыч|12-жума (3-ай)|Башкы ментор|Бирдик экономикасын (Unit Economics) текшерүү: ARPU 1 400 сом жана CAC 250 сом чегинде кармоо|CAC ≤ 250 сом сакталды",
+      "51|3-баскыч|12-жума (3-ай)|Башкы ментор|Профит маржаны 65% деңгээлинде камсыздоо жана операциялык чыгымдарды оптималдаштыруу|65% таза пайда үлүшү",
+      "52|3-баскыч|12-жума (3-ай)|IT ассистенттер|650+ активдүү мугалим үчүн борборлоштурулган техникалык колдоо (WhatsApp Helpdesk) кызматын уюштуруу|Жооп берүү убактысы < 15 мүн",
+      "53|3-баскыч|12-жума (3-ай)|IT ассистенттер|Мугалимдердин суроо-талабы боюнча кыргыз тилиндеги адабият жана тарых сабактары үчүн кошумча промптторду кошуу|Гуманитардык база кеңейтилди",
+      "54|3-баскыч|12-жума (3-ай)|Башкы ментор|Айылдык мектептердеги «Санариптик теңдик» натыйжалары боюнча аналитикалык отчет даярдоо|Инвесторлор үчүн отчет даяр",
+      "55|3-баскыч|12-жума (3-ай)|Башкы ментор|Чүй облусунун билим берүү бөлүмдөрүнө (РОНО) пилоттун ийгиликтүү жыйынтыктарын сунуштоо|РОНОдон расмий ыраазычылык кат",
+      "56|3-баскыч|12-жума (3-ай)|Башкы ментор|Команданы кеңейтүү: кошумча 2 жаңы IT ассистентти стажировкага кабыл алуу|Команда 5 ассистентке жетти",
+      "57|3-баскыч|12-жума (3-ай)|Башкы ментор|Рефералдык программаны ишке киргизүү: «Кесиптешиңди чакыр — 1 ай акысыз SaaS тейлөө ал»|Органикалык өсүш +20%",
+      "58|3-баскыч|12-жума (3-ай)|Башкы ментор|3-айдын жыйынтыгы менен +140 000 сом таза пайдага чыгуу|+140 000 сом таза пайда",
+      "59|3-баскыч|12-жума (3-ай)|Башкы ментор|Баштапкы 550 000 сомдук старттык инвестицияны толук актоо (ROI 100%) жана инвесторго отчет берүү|Инвестиция 3-айда акталды!",
+      "60|3-баскыч|12-жума (3-ай)|Бүткүл команда|Аймактарга (Ош, Жалал-Абад, Нарын, Ысык-Көл) чыгуу жана веб-платформа куруу планын бекитүү|3-баскыч 100% аткарылды",
+      "61|4-баскыч|4-ай|Башкы ментор|Түштүк аймак (Ош жана Жалал-Абад облустары) боюнча мектептердин базасын түзүү жана сүйлөшүүлөрдү баштоо|30 мектептин тизмеси даяр",
+      "62|4-баскыч|4-ай|Башкы ментор|Ош мамлекеттик университетинин (ОшМУ) IT студенттеринен 3 аймактык ассистентти тандоо жана окутуу|Ош филиалынын командасы түзүлдү",
+      "63|4-баскыч|4-ай|Ош командасы|Ош шаарындагы жана Кара-Суу районундагы алгачкы 10 мектепте (280 мугалим) агенттерди орнотуу|280 мугалим Оштон кошулду",
+      "64|4-баскыч|4-ай|Башкы ментор|Жалал-Абад облусундагы (Сузак, Базар-Коргон) 8 мектепке чыгуу жана «Мектеп пакеттерин» сатуу|8 мектеп (280 000 сом)",
+      "65|4-баскыч|5-ай|Башкы ментор|Нарын жана Ысык-Көл облустарына экспедициялык топ жөнөтүү (ар бир облустан 7–10 мектеп)|15+ тоолуу аймак мектеби камтылды",
+      "66|4-баскыч|5-ай|IT ассистенттер|Интернети начар айылдык мектептер үчүн трафикти аз сарптаган жеңилдетилген бот режимин иштеп чыгуу|Трафик 3 эсе азайтылды",
+      "67|4-баскыч|5-ай|Башкы ментор|Айлык таза пайданы +280 000 сом деңгээлине чыгаруу (4–6-айлардын максаттуу көрсөткүчү)|+280 000 сом/ай таза пайда",
+      "68|4-баскыч|6-ай|Башкы ментор|Сезондук тобокелдикти (жайкы каникул) жабуу үчүн «Жайкы санарип мугалим» онлайн курсун иштеп чыгуу|Жайкы курс программасы даяр",
+      "69|4-баскыч|6-ай|Башкы ментор + Ассистенттер|Жай айларында 500+ мугалимге жаңы окуу жылына даярдоочу онлайн тренингдерди өткөрүү|Жайкы киреше турукташты",
+      "70|4-баскыч|6-ай|IT команда|Автоматташтырылган веб-платформанын (Agai.kg) архитектурасын жана UX/UI дизайнын иштеп чыгуу|Дизайн макети бекитилди",
+      "71|4-баскыч|6-ай|IT команда|Веб-платформада мугалимдердин жеке кабинетин жана 6 ЖИ агенттин конструкторун программалоо|MVP веб-платформа жасалды",
+      "72|4-баскыч|7-ай|IT команда|Веб-платформага жергиликтүү төлөм системаларын (МБанк, О!Деньги, Элкарт QR) интеграциялоо|Онлайн төлөм ишке кирди",
+      "73|4-баскыч|7-ай|IT команда|Сырткы API бааларынын көтөрүлүү тобокелдигин жоюу үчүн Open-Source ЖИ моделдерин (Llama, Qwen) серверге орнотуу|API чыгымы 40%га азайды",
+      "74|4-баскыч|7-ай|IT команда|Кыргыз тилиндеги педагогикалык терминдер боюнча Open-Source моделди кошумча окутуу (Fine-tuning)|Кыргызча сапат 95%га жетти",
+      "75|4-баскыч|7-ай|Бүткүл команда|Agai.kg веб-платформасын 100 мугалимден турган фокус-топто бета-тесттен өткөрүү|Бардык мүчүлүштүктөр оңдолду",
+      "76|4-баскыч|8-ай|Башкы ментор|Веб-платформаны расмий ишке киргизүү: мугалимдер ассистентсиз эле өз алдынча агент кура баштайт|Онлайн катталуу ачылды",
+      "77|4-баскыч|8-ай|Башкы ментор|Баткен жана Талас облустарындагы мектептерди онлайн платформа аркылуу системага кошуу|Бардык 7 облус камтылды",
+      "78|4-баскыч|8-ай|Башкы ментор|Жалпы активдүү мугалимдердин санын 2 000+ жеткирүү жана SaaS базасын кеңейтүү|2 000+ активдүү колдонуучу",
+      "79|4-баскыч|8-ай|Башкы ментор|Мектеп директорлору үчүн «Мектептин санариптик активдүүлүгү» аналитикалык панели (Admin Dashboard) кошуу|B2B баалуулук жогорулады",
+      "80|4-баскыч|8-ай|Бүткүл команда|8-айдын жыйынтыгын чыгаруу жана улуттук масштаб / ESG өнөктөштүк этабына өтүү|4-баскыч 100% аткарылды",
+      "81|5-баскыч|9-ай|Башкы ментор|Кыргызстандагы ири банктар, уюлдук операторлор жана компаниялардын ESG бөлүмдөрү үчүн сунуш даярдоо|20 корпоративдик ESG сунуш",
+      "82|5-баскыч|9-ай|Башкы ментор|Биринчи ESG өнөктөш менен келишим түзүп, алыскы 15 айылдык мектепке демөөрчүлүк пакеттерин берүү|525 000 сомдук ESG грант",
+      "83|5-баскыч|9-ай|Башкы ментор|Эл аралык донордук уюмдарга (ЮНИСЕФ, АБР, Дүйнөлүк банк) «Санариптик теңдик» долбоорун сунуштоо|3 донордук өтүнмө берилди",
+      "84|5-баскыч|9-ай|Башкы ментор|КР Билим берүү жана илим министрлиги менен расмий меморандумга кол коюу боюнча сүйлөшүүлөрдү жүргүзүү|Меморандум долбоору даяр",
+      "85|5-баскыч|10-ай|Башкы ментор|Республикалык мугалимдердин квалификациясын жогорулатуу институту менен биргелешкен сертификаттоо киргизүү|Расмий сертификат бекитилди",
+      "86|5-баскыч|10-ай|IT команда|Мугалимдер өз ара даяр сабак пландарын жана тесттерин бөлүшө ала турган «Агаi Маркетплейс» бөлүмүн ачуу|1 000+ даяр материал жүктөлдү",
+      "87|5-баскыч|10-ай|IT команда|Кыргызстандын мектеп китептеринин базасын (RAG системасы) агенттерге туташтыруу — тактыкты 99%га жеткирүү|Окуу китептер базасы кошулду",
+      "88|5-баскыч|10-ай|Бүткүл команда|Республикалык деңгээлде «ЖИ колдонгон мыкты мугалим» сынагын уюштуруу жана байге фондун түзүү|500+ мугалим катышты",
+      "89|5-баскыч|11-ай|Башкы ментор|Айылдык мектептерди массалык туташтыруу: 100+ мектепке корпоративдик пакеттерди орнотуу|100+ мектеп системада",
+      "90|5-баскыч|11-ай|IT команда|Мугалимдер үчүн үн аркылуу тапшырма берүү (Voice-to-Agent кыргызча) функциясын веб-платформага кошуу|Кыргызча үн таануу иштеди",
+      "91|5-баскыч|11-ай|Башкы ментор|Университет-ишкердик моделин кеңейтүү: өлкөнүн 5 ЖОЖунда «Агаi ЖИ лабораторияларын» ачуу|5 университет өнөктөш болду",
+      "92|5-баскыч|11-ай|Башкы ментор|Жалпы активдүү мугалимдердин санын 5 000+ жеткирүү (ай сайынкы туруктуу SaaS киреше 1.5 млн сом+)|5 000+ активдүү мугалим",
+      "93|5-баскыч|11-ай|Башкы ментор|Борбор Азия рыногуна (Казакстан жана Өзбекстан) чыгуу үчүн продуктуну казак жана өзбек тилдерине локализациялоо|Казакча/өзбекче версия даяр",
+      "94|5-баскыч|12-ай|Башкы ментор|Казакстандын (Алматы/Шымкент) 5 мектебинде алгачкы эл аралык пилоттук тестти баштоо|Эл аралык пилот ишке кирди",
+      "95|5-баскыч|12-ай|Башкы ментор|Долбоордун 1 жылдык социалдык таасир (ESG Impact) отчетун жарыялоо: үнөмдөлгөн миллиондогон сааттар эсеби|Жылдык ESG отчет жарыяланды",
+      "96|5-баскыч|12-ай|Башкы ментор|Кыргызстандын бардык аймактарындагы айылдык мектептердин санариптик картасын түзүү|Улуттук камтуу картасы даяр",
+      "97|5-баскыч|12-ай|Башкы ментор|Масштабдоонун кийинки раунду (Seed Investment) үчүн венчурдук фонддорго жаңы Pitch Deck даярдоо|Seed инвестиция раунду ачылды",
+      "98|5-баскыч|12-ай|Бүткүл команда|Бишкекте «Санарип Мугалим — 2026» улуттук форумун өткөрүп, мыкты мектептерди сыйлоо|Улуттук форум өткөрүлдү",
+      "99|5-баскыч|12-ай|Башкы ментор|12 айлык каржылык аудит жүргүзүү жана бардык инвесторлор/өнөктөштөр менен жылдык жыйынтыкты бекитүү|Жылдык аудит жабылды",
+      "100|5-баскыч|12-ай|Бүткүл команда|«Агаi» долбоорунун 2027-жылга карата Борбор Азиялык экспансия стратегиясын бекитүү|100 кадам толук ишке ашты!"
+    ];
+
+    function parseAllSteps() {
+      return RAW_CSV_STEPS.map(line => {
+        const [idStr, stage, term, owner, task, kpi] = line.split('|');
+        return {
+          id: Number(idStr),
+          stage,
+          term,
+          owner,
+          task,
+          kpi,
+          done: false,
+          note: '',
+          updatedAt: null
+        };
+      });
+    }
+
+    const STAGES = [
+      { key: '1-баскыч', title: '1-баскыч: Даярдык, команда жана техникалык база', period: '1–2-жума' },
+      { key: '2-баскыч', title: '2-баскыч: Бишкек пилот', period: '3–8-жума' },
+      { key: '3-баскыч', title: '3-баскыч: Өзүн актоо & Чүй', period: '3-ай' },
+      { key: '4-баскыч', title: '4-баскыч: Аймактар & Платформа', period: '4–8-ай' },
+      { key: '5-баскыч', title: '5-баскыч: Улуттук масштаб & ESG', period: '9–12-ай' }
+    ];
+
+    const i18n = {
+      ru: {
+        headerTitle: '«Agai» Project — Executive Report',
+        headerSubtitle: 'ЖИ агенттерин мектеп мугалимдерине куруу — 2026',
+        modeInvestor: 'Обзор для инвесторов',
+        modeAdmin: 'Рабочий трекер (Админ)',
+        exportBtn: 'Экспорт CSV',
+        adminBannerTitle: 'Режим редактирования:',
+        adminBannerDesc: 'Отмечайте шаги, добавляйте заметки (Эскертүү) и управляйте рисками — всё сохраняется в localStorage и сразу видно инвесторам.',
+        resetBtn: 'Сбросить прогресс',
+        summaryEyebrow: 'Executive Summary',
+        summaryTitle: 'Готовность проекта',
+        trafficLightLabel: 'Статус проекта',
+        statusOnTrack: 'В графике',
+        statusRisk: 'Есть риск',
+        statusAction: 'Требует решения',
+        readinessSub: 'готовности',
+        statDone: 'Выполнено',
+        statPending: 'Осталось',
+        statTotal: 'Всего',
+        overallBarLabel: 'Общий прогресс (из 100 шагов)',
+        chartEyebrow: 'Аналитика этапов',
+        chartTitle: 'Выполнение по 5 этапам (%)',
+        kpi1Label: 'Стартовый бюджет',
+        kpi1Sub: 'ФОТ 2 мес.: 400 000 сом',
+        kpi2Label: 'Срок окупаемости',
+        kpi2Value: '3 месяца',
+        kpi2Sub: '+140 тыс. сом/мес',
+        kpi3Label: 'Месячная норма',
+        kpi3Sub: 'учителей в месяц',
+        kpi4Label: 'Маржа',
+        kpi4Sub: 'ARPU 1 400 сом',
+        roadmapEyebrow: 'Дорожная карта',
+        roadmapTitle: '5 этапов реализации (по 20 шагов)',
+        proofTitle: 'Последние выполненные шаги (Proof of Work)',
+        proofEmpty: 'Пока выполнено 0 из 100 шагов. Отметьте закрытые задачи в режиме «Рабочий трекер (Админ)», чтобы они появились здесь автоматически.',
+        risksTitle: 'Риски и блокеры',
+        risksBadge: 'Внимание',
+        risksEmpty: 'Активных рисков и блокеров не добавлено.',
+        adminStatusTitle: 'Светофор статуса для инвесторов',
+        adminStatusHint: 'Переключение мгновенно обновляет статус на главном экране для инвесторов.',
+        adminRisksTitle: 'Управление рисками и блокерами',
+        riskHigh: 'Высокий',
+        riskMedium: 'Средний',
+        addBtn: 'Добавить',
+        trackerTitle: 'Рабочий трекер — все 100 шагов',
+        trackerSubtitle: 'Оригинальные формулировки заданий и KPI из CSV-файла',
+        searchPlaceholder: 'Поиск по №, заданию, ответственному или KPI...',
+        filterAll: 'Все',
+        footerRight: 'Автосохранение в localStorage браузера',
+        cancelBtn: 'Отмена',
+        saveBtn: 'Сохранить',
+        noteBtn: 'Эскертүү',
+        updatedPrefix: 'Обновлено:',
+        toastSaved: 'Сохранено',
+        toastExported: 'CSV (UTF-8 BOM) успешно скачан',
+        toastReset: 'Прогресс сброшен к 0 / 100'
+      },
+      ky: {
+        headerTitle: '«Agai» Project — Executive Report',
+        headerSubtitle: 'ЖИ агенттерин мектеп мугалимдерине куруу — 2026',
+        modeInvestor: 'Инвесторлор үчүн обзор',
+        modeAdmin: 'Жумушчу трекер (Админ)',
+        exportBtn: 'CSV экспорт',
+        adminBannerTitle: 'Түзөтүү режими:',
+        adminBannerDesc: 'Кадамдарды белгилеңиз, эскертүү кошуңуз жана тобокелчиликтерди башкарыңыз — баары localStorage-де сакталат.',
+        resetBtn: 'Прогрессти тазалоо',
+        summaryEyebrow: 'Executive Summary',
+        summaryTitle: 'Долбоордун даярдыгы',
+        trafficLightLabel: 'Долбоордун статусу',
+        statusOnTrack: 'Графикте',
+        statusRisk: 'Тобокелчилик бар',
+        statusAction: 'Чечим талап кылат',
+        readinessSub: 'даярдык',
+        statDone: 'Аткарылды',
+        statPending: 'Калды',
+        statTotal: 'Бардыгы',
+        overallBarLabel: 'Жалпы прогресс (100 кадамдан)',
+        chartEyebrow: 'Баскычтар аналитикасы',
+        chartTitle: '5 баскыч боюнча аткарылуу (%)',
+        kpi1Label: 'Старттык бюджет',
+        kpi1Sub: 'Айлык фонд 2 ай: 400 000 сом',
+        kpi2Label: 'Өзүн актоо мөөнөтү',
+        kpi2Value: '3 ай',
+        kpi2Sub: '+140 миң сом/ай',
+        kpi3Label: 'Айлык норма',
+        kpi3Sub: 'мугалим айына',
+        kpi4Label: 'Профит маржа',
+        kpi4Sub: 'ARPU 1 400 сом',
+        roadmapEyebrow: 'Жол картасы',
+        roadmapTitle: 'Ишке ашыруунун 5 баскычы (20 кадамдан)',
+        proofTitle: 'Акыркы аткарылган кадамдар (Proof of Work)',
+        proofEmpty: 'Азырынча 100 кадамдан 0 аткарылды. «Жумушчу трекер (Админ)» режиминде белгилеңиз — бул жерде автоматтык түрдө чыгат.',
+        risksTitle: 'Тобокелчиликтер жана блокерлер',
+        risksBadge: 'Көңүл буруу',
+        risksEmpty: 'Активдүү тобокелчиликтер кошула элек.',
+        adminStatusTitle: 'Инвесторлор үчүн статус светофору',
+        adminStatusHint: 'Өзгөртүү инвесторлордун башкы экранында дароо жаңыланат.',
+        adminRisksTitle: 'Тобокелчиликтерди башкаруу',
+        riskHigh: 'Жогорку',
+        riskMedium: 'Орто',
+        addBtn: 'Кошуу',
+        trackerTitle: 'Жумушчу трекер — бардык 100 кадам',
+        trackerSubtitle: 'CSV-файлдагы тапшырмалардын жана KPI оригиналдуу тексттери',
+        searchPlaceholder: '№, тапшырма, жооптуу же KPI боюнча издөө...',
+        filterAll: 'Баары',
+        footerRight: 'Браузердин localStorage-де автосакталат',
+        cancelBtn: 'Жокко чыгаруу',
+        saveBtn: 'Сактоо',
+        noteBtn: 'Эскертүү',
+        updatedPrefix: 'Жаңыртылды:',
+        toastSaved: 'Сакталды',
+        toastExported: 'CSV (UTF-8 BOM) жүктөлдү',
+        toastReset: 'Прогресс 0 / 100 абалына кайтарылды'
+      }
+    };
+
+    // ==================== СОСТОЯНИЕ И ХРАНИЛИЩЕ ====================
+    const STORAGE_KEY = 'agai_100_tracker_v2';
+    let state = {
+      lang: 'ru',
+      mode: 'investor',
+      projectStatus: 'ontrack', // 'ontrack' | 'risk' | 'action'
+      selectedStage: 'all',
+      statusFilter: 'all',
+      search: '',
+      lastUpdated: '28.12.2026',
+      steps: parseAllSteps(),
+      risks: [
+        { id: 1, text: 'Ожидается выдача доступа к AI-менеджеру Ayudante в Telegram', level: 'high' },
+        { id: 2, text: 'Уточнение финальной финмодели: ФОТ 400 000 сом и маржа 65%', level: 'medium' }
+      ]
+    };
+
+    let donutChartInstance = null;
+    let barChartInstance = null;
+    let editingNoteStepId = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+        if (saved && Array.isArray(saved.steps) && saved.steps.length === 100) {
+          state.steps = saved.steps;
+        }
+        if (saved.projectStatus) state.projectStatus = saved.projectStatus;
+        if (saved.lastUpdated) state.lastUpdated = saved.lastUpdated;
+        if (Array.isArray(saved.risks)) state.risks = saved.risks;
+      } catch (e) {
+        console.warn('localStorage load error:', e);
+      }
+    }
+
+    function saveState() {
+      const now = new Date();
+      state.lastUpdated = `${String(now.getDate()).padStart(2,'0')}.${String(now.getMonth()+1).padStart(2,'0')}.${now.getFullYear()} ${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`;
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          steps: state.steps,
+          projectStatus: state.projectStatus,
+          lastUpdated: state.lastUpdated,
+          risks: state.risks
+        }));
+      } catch (e) {
+        console.warn('localStorage save error:', e);
+      }
+    }
+
+    function showToast(msg) {
+      const c = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      el.className = 'toast-enter px-4 py-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold shadow-lg flex items-center gap-2';
+      el.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span><span>${msg}</span>`;
+      c.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.2s'; setTimeout(() => el.remove(), 220); }, 2000);
+    }
+
+    // ==================== РЕНДЕРИНГ ====================
+    function applyTranslations() {
+      const t = i18n[state.lang];
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (t[k]) el.textContent = t[k];
+      });
+      document.getElementById('searchInput').placeholder = t.searchPlaceholder;
+      document.getElementById('lastUpdatedInvestor').textContent = `${t.updatedPrefix} ${state.lastUpdated}`;
+
+      const isInv = state.mode === 'investor';
+      document.getElementById('investorView').classList.toggle('hidden', !isInv);
+      document.getElementById('adminView').classList.toggle('hidden', isInv);
+      document.getElementById('adminBanner').classList.toggle('hidden', isInv);
+
+      document.getElementById('btnModeInvestor').className = isInv
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900';
+      document.getElementById('btnModeAdmin').className = !isInv
+        ? 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-white text-slate-900 shadow-sm'
+        : 'px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900';
+
+      document.getElementById('btnLangRU').className = state.lang === 'ru'
+        ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-slate-900 text-white shadow-sm'
+        : 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900';
+      document.getElementById('btnLangKY').className = state.lang === 'ky'
+        ? 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-slate-900 text-white shadow-sm'
+        : 'px-2.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900';
+    }
+
+    function renderSummaryAndCharts() {
+      const t = i18n[state.lang];
+      const done = state.steps.filter(s => s.done).length;
+      const pending = state.steps.length - done;
+      const pct = Math.round((done / state.steps.length) * 100);
+
+      document.getElementById('donutPercent').textContent = `${pct}%`;
+      document.getElementById('statDone').textContent = done;
+      document.getElementById('statPending').textContent = pending;
+      document.getElementById('overallRatioText').textContent = `${done} / 100`;
+      document.getElementById('overallBarFill').style.width = `${pct}%`;
+
+      // Светофор статуса
+      const badge = document.getElementById('statusBadge');
+      const dot = document.getElementById('statusDot');
+      const text = document.getElementById('statusText');
+      if (state.projectStatus === 'ontrack') {
+        badge.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold border bg-emerald-50 text-emerald-700 border-emerald-200';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-emerald-500';
+        text.textContent = t.statusOnTrack;
+      } else if (state.projectStatus === 'risk') {
+        badge.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold border bg-amber-50 text-amber-700 border-amber-200';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-500';
+        text.textContent = t.statusRisk;
+      } else {
+        badge.className = 'inline-flex items-center gap-2 px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold border bg-red-50 text-red-700 border-red-200';
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-red-500';
+        text.textContent = t.statusAction;
+      }
+
+      document.querySelectorAll('.admin-status-btn').forEach(btn => {
+        const st = btn.getAttribute('data-set-status');
+        const active = st === state.projectStatus;
+        if (st === 'ontrack') {
+          btn.className = active ? 'admin-status-btn px-3 py-2.5 rounded-xl text-xs font-bold border bg-emerald-600 text-white border-emerald-600 shadow-sm' : 'admin-status-btn px-3 py-2.5 rounded-xl text-xs font-bold border bg-slate-50 text-slate-600 border-slate-200 hover:bg-emerald-50';
+        } else if (st === 'risk') {
+          btn.className = active ? 'admin-status-btn px-3 py-2.5 rounded-xl text-xs font-bold border bg-amber-500 text-white border-amber-500 shadow-sm' : 'admin-status-btn px-3 py-2.5 rounded-xl text-xs font-bold border bg-slate-50 text-slate-600 border-slate-200 hover:bg-amber-50';
+        } else {
+          btn.className = active ? 'admin-status-btn px-3 py-2.5 rounded-xl text-xs font-bold border bg-red-600 text-white border-red-600 shadow-sm' : 'admin-status-btn px-3 py-2.5 rounded-xl text-xs font-bold border bg-slate-50 text-slate-600 border-slate-200 hover:bg-red-50';
+        }
+      });
+
+      // Donut Chart
+      const dCtx = document.getElementById('donutChart').getContext('2d');
+      if (donutChartInstance) {
+        donutChartInstance.data.datasets[0].data = [done, pending];
+        donutChartInstance.update();
+      } else {
+        donutChartInstance = new Chart(dCtx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Аткарылды', 'Аткарылбады'],
+            datasets: [{
+              data: [done, pending],
+              backgroundColor: ['#1e1b4b', '#e2e8f0'],
+              borderWidth: 0,
+              hoverOffset: 2
+            }]
+          },
+          options: {
+            cutout: '74%',
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: { legend: { display: false }, tooltip: { enabled: true } }
+          }
+        });
+      }
+
+      // Bar Chart по 5 этапам
+      const barLabels = STAGES.map(s => s.key);
+      const barData = STAGES.map(s => {
+        const list = state.steps.filter(st => st.stage === s.key);
+        const d = list.filter(st => st.done).length;
+        return Math.round((d / list.length) * 100);
+      });
+      const bCtx = document.getElementById('barChart').getContext('2d');
+      if (barChartInstance) {
+        barChartInstance.data.datasets[0].data = barData;
+        barChartInstance.update();
+      } else {
+        barChartInstance = new Chart(bCtx, {
+          type: 'bar',
+          data: {
+            labels: barLabels,
+            datasets: [{
+              label: '%',
+              data: barData,
+              backgroundColor: '#1e1b4b',
+              borderRadius: 8,
+              barPercentage: 0.62
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { beginAtZero: true, max: 100, grid: { color: '#f1f5f9' }, ticks: { callback: v => v + '%', font: { size: 11 } } },
+              x: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' }, color: '#334155' } }
+            }
+          }
+        });
+      }
+    }
+
+    function renderStagesInvestor() {
+      const grid = document.getElementById('stagesGridInvestor');
+      grid.innerHTML = STAGES.map((s, idx) => {
+        const list = state.steps.filter(st => st.stage === s.key);
+        const done = list.filter(st => st.done).length;
+        const pct = Math.round((done / list.length) * 100);
+        return `
+          <div class="bg-white rounded-2xl border border-slate-200/80 p-4 card-shadow card-hover flex flex-col justify-between gap-3">
+            <div>
+              <div class="flex items-center justify-between mb-2">
+                <span class="w-7 h-7 rounded-lg text-xs font-extrabold flex items-center justify-center ${pct === 100 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-800'}">${idx + 1}</span>
+                <span class="text-xs font-bold ${pct > 0 ? 'text-indigo-700' : 'text-slate-400'}">${pct}%</span>
+              </div>
+              <div class="text-xs font-bold text-slate-900 leading-snug">${s.title}</div>
+              <div class="text-[11px] text-slate-500 mt-1">${s.period}</div>
+            </div>
+            <div>
+              <div class="flex justify-between text-[11px] font-semibold text-slate-600 mb-1">
+                <span>${done} / ${list.length}</span>
+              </div>
+              <div class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+                <div class="progress-fill h-full rounded-full ${pct === 100 ? 'bg-emerald-500' : 'bg-slate-900'}" style="width:${pct}%"></div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderProofAndRisks() {
+      const t = i18n[state.lang];
+      const proofList = document.getElementById('proofList');
+      const doneSteps = state.steps.filter(s => s.done).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0)).slice(0, 5);
+
+      if (!doneSteps.length) {
+        proofList.innerHTML = `<div class="p-6 text-center text-xs sm:text-sm text-slate-500 bg-slate-50 rounded-2xl border border-dashed border-slate-200">${t.proofEmpty}</div>`;
+      } else {
+        proofList.innerHTML = doneSteps.map(s => `
+          <div class="p-3.5 rounded-2xl bg-emerald-50/40 border border-emerald-200/70 flex items-start gap-3">
+            <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white text-xs font-bold flex items-center justify-center shrink-0">${s.id}</span>
+            <div class="min-w-0 flex-1">
+              <p class="text-xs sm:text-sm font-semibold text-slate-900 leading-snug">${s.task}</p>
+              <div class="flex flex-wrap items-center gap-2 mt-1 text-[11px] text-slate-500">
+                <span class="font-semibold text-emerald-700">${s.stage}</span>
+                <span>• ${s.kpi}</span>
+                ${s.note ? `<span class="text-indigo-700 font-medium">• ${s.note}</span>` : ''}
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // Риски (Инвестор)
+      const rInv = document.getElementById('risksListInvestor');
+      if (!state.risks.length) {
+        rInv.innerHTML = `<div class="p-6 text-center text-xs sm:text-sm text-slate-500 bg-slate-50 rounded-2xl border border-dashed border-slate-200">${t.risksEmpty}</div>`;
+      } else {
+        rInv.innerHTML = state.risks.map(r => `
+          <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 flex items-start justify-between gap-3">
+            <p class="text-xs sm:text-sm font-medium text-slate-800">${r.text}</p>
+            <span class="shrink-0 text-[10px] font-bold uppercase px-2 py-0.5 rounded-md ${r.level === 'high' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'}">
+              ${r.level === 'high' ? t.riskHigh : t.riskMedium}
+            </span>
+          </div>
+        `).join('');
+      }
+
+      // Риски (Админ)
+      const rAdm = document.getElementById('risksListAdmin');
+      rAdm.innerHTML = state.risks.map(r => `
+        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-xs">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2 h-2 rounded-full shrink-0 ${r.level === 'high' ? 'bg-red-500' : 'bg-amber-500'}"></span>
+            <span class="truncate font-medium text-slate-800">${r.text}</span>
+          </div>
+          <button data-del-risk="${r.id}" class="text-red-500 hover:text-red-700 font-bold px-1.5">✕</button>
+        </div>
+      `).join('');
+      rAdm.querySelectorAll('[data-del-risk]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.getAttribute('data-del-risk'));
+          state.risks = state.risks.filter(r => r.id !== id);
+          saveState();
+          renderProofAndRisks();
+          showToast(i18n[state.lang].toastSaved);
+        });
+      });
+    }
+
+    function renderStageFilters() {
+      const t = i18n[state.lang];
+      const box = document.getElementById('stageFilters');
+      const items = [{ key: 'all', label: t.filterAll }, ...STAGES.map(s => ({ key: s.key, label: s.key }))];
+      box.innerHTML = items.map(it => {
+        const active = state.selectedStage === it.key;
+        return `<button data-stage-btn="${it.key}" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all ${
+          active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+        }">${it.label}</button>`;
+      }).join('');
+      box.querySelectorAll('[data-stage-btn]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.selectedStage = btn.getAttribute('data-stage-btn');
+          renderStageFilters();
+          renderStepsList();
+        });
+      });
+    }
+
+    function renderStepsList() {
+      const t = i18n[state.lang];
+      const q = state.search.trim().toLowerCase();
+      const filtered = state.steps.filter(s => {
+        if (state.selectedStage !== 'all' && s.stage !== state.selectedStage) return false;
+        if (state.statusFilter === 'done' && !s.done) return false;
+        if (state.statusFilter === 'pending' && s.done) return false;
+        if (q) {
+          const hay = `${s.id} ${s.stage} ${s.term} ${s.owner} ${s.task} ${s.kpi} ${s.note}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      document.getElementById('filteredCounter').textContent = `${filtered.length} / 100`;
+      const el = document.getElementById('stepsList');
+      if (!filtered.length) {
+        el.innerHTML = `<div class="py-12 text-center text-sm text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">Ничего не найдено / Эч нерсе табылган жок</div>`;
+        return;
+      }
+
+      el.innerHTML = filtered.map(s => `
+        <div class="p-3.5 sm:p-4 rounded-2xl border transition-all flex flex-col lg:flex-row lg:items-center justify-between gap-3 ${
+          s.done ? 'bg-emerald-50/35 border-emerald-200/80' : 'bg-white border-slate-200/80 hover:border-slate-300'
+        }">
+          <div class="flex items-start gap-3 min-w-0 flex-1">
+            <span class="w-8 h-8 rounded-xl text-xs font-extrabold flex items-center justify-center shrink-0 ${
+              s.done ? 'bg-emerald-600 text-white' : 'bg-slate-100 text-slate-700'
+            }">${s.id}</span>
+            <div class="min-w-0 flex-1">
+              <p class="text-xs sm:text-sm font-semibold text-slate-900 leading-snug ${s.done ? 'line-through decoration-emerald-600/40 text-slate-600' : ''}">${s.task}</p>
+              <div class="flex flex-wrap items-center gap-2 mt-1.5 text-[11px]">
+                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 font-semibold">${s.stage}</span>
+                <span class="text-slate-500 font-medium">⏱ ${s.term}</span>
+                <span class="text-slate-500 font-medium">👤 ${s.owner}</span>
+                <span class="px-2 py-0.5 rounded-md bg-indigo-50 text-indigo-700 font-medium border border-indigo-100">🎯 ${s.kpi}</span>
+              </div>
+              ${s.note ? `<div class="mt-2 px-2.5 py-1.5 rounded-lg bg-amber-50 border border-amber-100 text-[11px] text-amber-900"><b>Эскертүү:</b> ${s.note}</div>` : ''}
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 shrink-0">
+            <button data-note-id="${s.id}" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors">
+              ${s.note ? '✎ ' : '+ '}${t.noteBtn}
+            </button>
+            <button data-toggle-id="${s.id}" class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors shadow-sm ${
+              s.done ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'bg-slate-100 hover:bg-slate-200 text-slate-700'
+            }">
+              ${s.done ? '✓ Аткарылды' : '○ Аткарылбады'}
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      el.querySelectorAll('[data-toggle-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.getAttribute('data-toggle-id'));
+          const step = state.steps.find(x => x.id === id);
+          if (step) {
+            step.done = !step.done;
+            step.updatedAt = step.done ? Date.now() : null;
+            saveState();
+            renderAll();
+            showToast(i18n[state.lang].toastSaved);
+          }
+        });
+      });
+
+      el.querySelectorAll('[data-note-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.getAttribute('data-note-id'));
+          const step = state.steps.find(x => x.id === id);
+          if (step) {
+            editingNoteStepId = id;
+            document.getElementById('noteModalTitle').textContent = `Эскертүү — #${step.id}`;
+            document.getElementById('noteModalStepDesc').textContent = step.task;
+            document.getElementById('noteTextarea').value = step.note || '';
+            document.getElementById('noteModal').classList.remove('hidden');
+          }
+        });
+      });
+    }
+
+    function renderAll() {
+      applyTranslations();
+      renderSummaryAndCharts();
+      renderStagesInvestor();
+      renderProofAndRisks();
+      renderStageFilters();
+      renderStepsList();
+    }
+
+    // ==================== ЭКСПОРТ CSV (UTF-8 BOM) ====================
+    function exportCSV() {
+      const headers = ['№', 'Баскыч', 'Мөөнөтү', 'Жооптуу', 'Кадам / Тапшырма', 'KPI', 'Статус', 'Эскертүү'];
+      const rows = state.steps.map(s => [
+        s.id,
+        `"${s.stage}"`,
+        `"${s.term}"`,
+        `"${s.owner}"`,
+        `"${(s.task || '').replace(/"/g, '""')}"`,
+        `"${(s.kpi || '').replace(/"/g, '""')}"`,
+        s.done ? 'Аткарылды' : 'Аткарылбады',
+        `"${(s.note || '').replace(/"/g, '""')}"`
+      ]);
+      const csvContent = '\uFEFF' + [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Agai_Dolbooru_100_Kadam_export.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast(i18n[state.lang].toastExported);
+    }
+
+    // ==================== СОБЫТИЯ ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderAll();
+
+      document.getElementById('btnModeInvestor').addEventListener('click', () => { state.mode = 'investor'; renderAll(); });
+      document.getElementById('btnModeAdmin').addEventListener('click', () => { state.mode = 'admin'; renderAll(); });
+      document.getElementById('btnLangRU').addEventListener('click', () => { state.lang = 'ru'; renderAll(); });
+      document.getElementById('btnLangKY').addEventListener('click', () => { state.lang = 'ky'; renderAll(); });
+      document.getElementById('btnExportCSV').addEventListener('click', exportCSV);
+
+      document.querySelectorAll('.admin-status-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.projectStatus = btn.getAttribute('data-set-status');
+          saveState();
+          renderSummaryAndCharts();
+          showToast(i18n[state.lang].toastSaved);
+        });
+      });
+
+      document.getElementById('addRiskForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const text = document.getElementById('newRiskText').value.trim();
+        const level = document.getElementById('newRiskLevel').value;
+        if (!text) return;
+        state.risks.unshift({ id: Date.now(), text, level });
+        e.target.reset();
+        saveState();
+        renderProofAndRisks();
+        showToast(i18n[state.lang].toastSaved);
+      });
+
+      document.getElementById('searchInput').addEventListener('input', e => {
+        state.search = e.target.value;
+        renderStepsList();
+      });
+
+      document.querySelectorAll('.sfilter-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.statusFilter = btn.getAttribute('data-sfilter');
+          document.querySelectorAll('.sfilter-btn').forEach(b => {
+            b.className = 'sfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900';
+          });
+          btn.className = 'sfilter-btn px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-slate-900 shadow-sm';
+          renderStepsList();
+        });
+      });
+
+      document.getElementById('btnResetProgress').addEventListener('click', () => {
+        state.steps = parseAllSteps();
+        saveState();
+        renderAll();
+        showToast(i18n[state.lang].toastReset);
+      });
+
+      // Модальное окно заметок
+      const closeModal = () => {
+        document.getElementById('noteModal').classList.add('hidden');
+        editingNoteStepId = null;
+      };
+      document.getElementById('btnCloseNoteModal').addEventListener('click', closeModal);
+      document.getElementById('btnCancelNote').addEventListener('click', closeModal);
+      document.getElementById('noteModal').addEventListener('click', e => { if (e.target.id === 'noteModal') closeModal(); });
+      document.getElementById('btnSaveNote').addEventListener('click', () => {
+        const step = state.steps.find(x => x.id === editingNoteStepId);
+        if (step) {
+          step.note = document.getElementById('noteTextarea').value.trim();
+          saveState();
+          renderStepsList();
+          renderProofAndRisks();
+          showToast(i18n[state.lang].toastSaved);
+        }
+        closeModal();
+      });
+    });
+  </script>
+</body>
+</html>
