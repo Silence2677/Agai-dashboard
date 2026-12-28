@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AGAI project management</title>
+<meta name="claude:search" content="A clickable project management prototype for building a teacher training program. It has role-based dashboards, tasks, a Kanban board, departments, reports, investor questions and an admin panel, in a light purple SaaS style similar to Trello or Linear.">
+<style>
+:root{color-scheme:light;--bg:#f3f3f7;--card:#fff;--ink:#1f1d2b;--mut:#6b687c;--line:#e6e4ee;--p:#6941c6;--soft:#f0ebfc;--red:#b42318;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.5 system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:7px 10px;max-width:100%}
+button{background:var(--p);color:#fff;border:0;border-radius:8px;padding:7px 12px;cursor:pointer}button.s{background:var(--soft);color:var(--p)}button.d{background:none;color:var(--red)}
+:focus-visible{outline:2px solid var(--p);outline-offset:2px}
+aside{position:fixed;top:0;bottom:0;left:0;width:210px;background:var(--card);border-right:1px solid var(--line);padding:18px 12px;overflow:auto}
+.logo{font-size:22px;font-weight:800;color:var(--p);padding:0 10px 18px}
+nav a{display:block;padding:9px 10px;border-radius:8px;color:var(--mut);text-decoration:none}nav a.on{background:var(--soft);color:var(--p);font-weight:600}
+.wrap{margin-left:210px;padding:0 24px 32px}
+header{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:14px 0}h1{font-size:21px;margin:0 auto 0 0}h2{font-size:15px;margin:0 0 10px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin-bottom:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 1px 3px #2a1a5a0d;min-width:0}
+.num{font-size:28px;font-weight:700}.mut{color:var(--mut);font-size:12px}
+.row{display:flex;justify-content:space-between;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}.row:last-child{border:0}
+.link{cursor:pointer}.tag{background:var(--soft);color:var(--p);border-radius:20px;padding:1px 8px;font-size:12px}.High{background:#fdeceb;color:var(--red)}
+.bar{height:7px;background:var(--soft);border-radius:9px;margin:5px 0 10px}.bar i{display:block;height:100%;background:var(--p);border-radius:9px}
+.board{display:flex;gap:12px;overflow-x:auto;align-items:flex-start}.col{flex:1 0 190px;background:#e9e8f0;border-radius:12px;padding:8px;min-height:240px}.col .card{margin-top:8px;padding:11px;cursor:grab}
+.av{display:inline-grid;place-items:center;width:25px;height:25px;border-radius:50%;background:var(--p);color:#fff;font-size:10px}
+.bar2{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+dialog{border:0;border-radius:16px;padding:20px;width:min(460px,94vw);max-height:88vh;background:var(--card);color:var(--ink)}dialog::backdrop{background:#1f1d2b66}
+label{display:block;margin-bottom:9px;font-size:12px;color:var(--mut)}label>*{display:block;width:100%;font-size:14px;color:var(--ink)}
+@media(max-width:760px){aside{position:static;width:auto;padding:10px}.logo{padding-bottom:6px}nav{display:flex;overflow-x:auto;white-space:nowrap}.wrap{margin:0;padding:0 12px 24px}}
+</style>
+</head>
+<body>
+<aside><div class="logo">AGAI</div><nav id="nav"></nav></aside>
+<div class="wrap">
+<header><h1 id="title"></h1><input id="q" type="search" placeholder="Search tasks" aria-label="Search tasks"><button class="s" id="bell">Notifications</button><select id="me" aria-label="Signed-in user"></select></header>
+<main id="main"></main>
+</div>
+<dialog id="dlg"></dialog>
+<script>
+const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const day=n=>{const d=new Date(Date.now()+n*864e5);return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
+const COLS=['Backlog','To Do','In Progress','Review','Done'],ROLES=['Employee','Investor','Administrator'];
+function seed(){
+const D=[['Development','Learning platform and tools'],['Design','Interface and course visuals'],['Education','Curriculum and teacher training'],['Marketing','Outreach to schools and teachers'],['Management','Planning, budget and partners']];
+const U=[['Amina Karimova','Administrator',4],['Daniel Ortiz','Employee',0],['Mei Lin','Employee',1],['Sara Haddad','Employee',2],['Tom Becker','Employee',3],['Robert Hale','Investor',4]];
+const T=[['Build course enrollment',0,1,'High',3,2],['Fix login on tablets',0,1,'High',-2,1],['Design lesson page',1,2,'Medium',0,3],['Certificate template',1,2,'Low',12,0],['Write module 2: lesson planning',2,3,'High',5,2],['Module 1: classroom basics',2,3,'Medium',-9,4],['Pilot school list',3,4,'Medium',-1,2],['Launch landing page copy',3,4,'Low',15,1],['Quarterly roadmap',4,0,'High',-5,4],['Recruit pilot teachers',4,0,'Medium',0,1],['Set up database',0,1,'Medium',-20,4],['Assessment rubric',2,3,'Medium',8,3]];
+return{me:0,
+depts:D.map((d,i)=>({id:i,name:d[0],desc:d[1],mgr:[1,2,3,4,0][i]})),
+users:U.map((u,i)=>({id:i,name:u[0],role:u[1],dept:u[2],active:true})),
+tasks:T.map((t,i)=>({id:i,title:t[0],desc:'Part of the teacher training program.',dept:t[1],who:t[2],pri:t[3],due:day(t[4]),status:COLS[t[5]],comments:[]})),
+reports:[{id:1,title:'December progress report',date:day(-3),ach:'Module 1 is complete and the database is in place.',risk:'Tablet login bug may delay the pilot. Pilot school list is overdue.',comments:[]},{id:0,title:'November progress report',date:day(-33),ach:'Roadmap agreed and team formed.',risk:'Curriculum reviewers not yet confirmed.',comments:[]}],
+miles:['Project kickoff','Team and departments formed','Curriculum outline approved','Module 1 written'],stage:'Content and platform development, before pilot',
+qs:[{by:5,date:day(-4),text:'When will the pilot with teachers begin?',replies:[{by:0,date:day(-3),text:'We plan to start once module 2 and enrollment are ready.'}]},{by:5,date:day(-1),text:'Is the tablet login issue a risk to the timeline?',replies:[]}],
+act:['Daniel moved “Set up database” to Done','Sara completed module 1'],
+perms:{Employee:{edit:true,depts:false,users:false,ask:false,reply:true},Investor:{edit:false,depts:false,users:false,ask:true,reply:false},Administrator:{edit:true,depts:true,users:true,ask:false,reply:true}}}}
+let S;try{S=JSON.parse(localStorage.getItem('agai1'))}catch(e){}S=S||seed();
+let page='dashboard',filter='All',tab='Users',dept=null;
+const save=()=>{try{localStorage.setItem('agai1',JSON.stringify(S))}catch(e){}};
+const me=()=>S.users[S.me],role=()=>me().role,inv=()=>role()=='Investor',admin=()=>role()=='Administrator';
+// Investors can never edit tasks or manage users, whatever the permission table says
+const can=k=>!(inv()&&(k=='edit'||k=='users'||k=='depts'))&&S.perms[role()][k];
+const name=i=>S.users[i]?.name||'Unassigned',dn=i=>S.depts[i]?.name||'None',av=i=>`<span class="av" title="${E(name(i))}">${E(name(i).split(' ').map(x=>x[0]).join(''))}</span>`;
+const open=t=>t.status!='Done',late=t=>open(t)&&t.due<day(0),pct=l=>l.length?Math.round(l.filter(t=>!open(t)).length/l.length*100):0;
+const hit=t=>t.title.toLowerCase().includes($('#q').value.toLowerCase());
+const card=(h,b)=>`<section class="card"><h2>${h}</h2>${b||'<p class="mut">Nothing here yet.</p>'}</section>`;
+const stat=(h,n)=>`<section class="card"><div class="mut">${h}</div><div class="num">${n}</div></section>`;
+const grid=(...a)=>`<div class="grid">${a.join('')}</div>`;
+const bar=(l,p)=>`<div>${E(l)} <b>${p}%</b><div class="bar"><i style="width:${p}%"></i></div></div>`;
+const btn=(a,l,c='')=>`<button class="${c}" data-a="${a}">${l}</button>`;
+const list=a=>a.map(x=>`<div class="row">${E(x)}</div>`).join('');
+const rows=a=>a.filter(hit).map(t=>`<div class="row link" tabindex="0" data-a="task:${t.id}"><div>${E(t.title)}<div class="mut">${E(dn(t.dept))}, ${E(name(t.who))}, due ${t.due}</div></div><span><span class="tag ${t.pri}">${t.pri}</span> <span class="tag">${t.status}</span></span></div>`).join('');
+const progress=()=>card('Department progress',S.depts.map(d=>bar(d.name,pct(S.tasks.filter(t=>t.dept==d.id)))).join(''));
+const overall=()=>card('Overall project progress',bar('Tasks completed',pct(S.tasks)));
+const reps=()=>S.reports.map(r=>`<div class="row link" tabindex="0" data-a="report:${r.id}">${E(r.title)}<span class="mut">${r.date}</span></div>`).join('');
+const P={
+dashboard:['Dashboard',()=>{const T=S.tasks,r=S.reports[0];
+if(inv())return grid(overall(),card('Current stage',E(S.stage)),card('Completed milestones',list(S.miles)))+grid(card('Latest achievements',E(r.ach)),card('Current risks',E(r.risk)),card('Latest report',reps().split('</div>')[0]+'</div>'));
+if(admin())return grid(stat('Total users',S.users.length),stat('Active tasks',T.filter(open).length),stat('Completed tasks',T.filter(t=>!open(t)).length))+grid(progress(),card('Platform overview',list([`${S.users.filter(u=>u.active).length} active accounts`,`${S.depts.length} departments`,`${T.filter(late).length} overdue tasks`,`${S.qs.filter(q=>!q.replies.length).length} unanswered investor questions`])))+grid(card('Shown to investors',`<p><b>Current stage:</b> ${E(S.stage)}</p>${list(S.miles)}${btn('stage','Edit stage and milestones','s')}`));
+const m=T.filter(t=>t.who==S.me&&open(t));
+return grid(card('My active tasks',rows(m)),card('Due today',rows(m.filter(t=>t.due==day(0)))),card('Overdue',rows(m.filter(late))))+grid(overall(),card('Recent activity',list(S.act.slice(0,5))))}],
+tasks:['My tasks',()=>`<div class="bar2">${can('edit')?btn('new','Create task'):''}${['All',...COLS].map(c=>btn('filter:'+c,c,filter==c?'':'s')).join('')}</div>`+card('Assigned to me',rows(S.tasks.filter(t=>t.who==S.me&&(filter=='All'||t.status==filter))))],
+board:['Team board',()=>`<div class="bar2">${can('edit')?btn('new','Create task')+'<span class="mut">Drag a card, or open it to change its status.</span>':'<span class="mut">View only</span>'}</div><div class="board">${COLS.map(c=>`<div class="col" data-col="${c}"><b>${c}</b> <span class="mut">${S.tasks.filter(t=>t.status==c).length}</span>${S.tasks.filter(t=>t.status==c&&hit(t)).map(t=>`<div class="card" tabindex="0" draggable="${!!can('edit')}" data-id="${t.id}" data-a="task:${t.id}"><b>${E(t.title)}</b><div class="mut">${E(dn(t.dept))}, ${t.due}</div><div class="row"><span class="tag ${t.pri}">${t.pri}</span>${av(t.who)}</div>${can('edit')?`<div class="bar2">${c!=COLS[0]?btn('prev:'+t.id,'←','s'):''}${c!=COLS[4]?btn('next:'+t.id,'→','s'):''}</div>`:''}</div>`).join('')}</div>`).join('')}</div>`],
+depts:['Departments',()=>{if(dept!=null){const d=S.depts[dept],l=S.tasks.filter(t=>t.dept==dept);return `<div class="bar2">${btn('back','All departments','s')}</div>`+grid(card(E(d.name),`<p>${E(d.desc)}</p><p class="mut">Manager: ${E(name(d.mgr))}</p>${bar('Progress',pct(l))}`),card('People',list(S.users.filter(u=>u.dept==dept).map(u=>u.name))),inv()?'':card('Tasks',rows(l)))}
+return `<div class="bar2">${can('depts')?btn('dept:','Create department'):''}</div>`+grid(...S.depts.map(d=>card(E(d.name),`<p>${E(d.desc)}</p><p class="mut">${S.users.filter(u=>u.dept==d.id&&u.active).length} people</p>${bar('Progress',pct(S.tasks.filter(t=>t.dept==d.id)))}${btn('view:'+d.id,'View department','s')} ${can('depts')?btn('dept:'+d.id,'Edit','s'):''}`)))}],
+reports:['Reports',()=>{const T=S.tasks,r=S.reports[0];return '<h2>Calculated from tasks</h2>'+grid(stat('Overall completion',pct(T)+'%'),stat('Completed',T.filter(t=>!open(t)).length),stat('In progress',T.filter(t=>t.status=='In Progress').length),stat('Overdue',T.filter(late).length))+grid(progress())+'<h2>Written by the team</h2>'+grid(card('Recent achievements',E(r.ach)),card('Problems and risks',E(r.risk)),card('Report history',reps()+(can('reply')?btn('write:','Write report','s'):'')))}],
+feedback:['Investor feedback',()=>(can('ask')?`<div class="bar2">${btn('ask','Ask a question')}</div>`:'')+S.qs.map((q,i)=>`<section class="card" style="margin-bottom:12px"><div class="row"><b>${E(q.text)}</b><span class="tag ${q.replies.length?'':'High'}">${q.replies.length?'Answered':'Waiting for answer'}</span></div>${msgs([q,...q.replies])}${can('reply')?btn('reply:'+i,'Reply','s'):''}</section>`).join('')+card('Comment on a report',reps())],
+admin:['Admin panel',()=>{const h=`<div class="bar2">${['Users','Departments','Tasks','Permissions'].map(x=>btn('tab:'+x,x,tab==x?'':'s')).join('')}</div>`;
+if(tab=='Users')return h+card('Users',btn('user:','Add user')+S.users.map(u=>`<div class="row"><div>${E(u.name)}<div class="mut">${u.role}, ${E(dn(u.dept))}${u.active?'':', deactivated'}</div></div><span>${btn('user:'+u.id,'Edit','s')} ${u.id!=S.me?btn('toggle:'+u.id,u.active?'Deactivate':'Reactivate','d'):''}</span></div>`).join(''));
+if(tab=='Departments')return h+card('Departments',btn('dept:','Create department')+S.depts.map(d=>`<div class="row"><div>${E(d.name)}<div class="mut">Manager: ${E(name(d.mgr))}</div></div>${btn('dept:'+d.id,'Edit','s')}</div>`).join(''));
+if(tab=='Tasks')return h+card('All tasks',rows(S.tasks))+'<p class="mut">Open a task to edit or delete it.</p>';
+const L={edit:'Create and edit tasks',depts:'Manage departments',users:'Open admin panel',ask:'Ask questions',reply:'Answer and write reports'};
+return h+grid(...ROLES.map(r=>card(r,Object.keys(L).map(k=>{const lock=r=='Administrator'&&k=='users'||r=='Investor'&&['edit','depts','users'].includes(k);return `<div class="row">${L[k]}<input type="checkbox" aria-label="${r}: ${L[k]}" data-perm="${r}:${k}" ${S.perms[r][k]?'checked':''} ${lock?'disabled':''}></div>`}).join(''))))}]};
+const msgs=a=>a.map(m=>`<div class="row"><div><div class="mut">${E(name(m.by))}, ${m.date}</div>${E(m.text)}</div></div>`).join('');
+const allowed=k=>k=='admin'?can('users'):k=='tasks'||k=='board'?!inv():true;
+function render(){
+if(!allowed(page))page='dashboard';
+$('#nav').innerHTML=Object.keys(P).filter(allowed).map(k=>`<a href="#${k}" class="${k==page?'on':''}">${P[k][0]}</a>`).join('');
+$('#me').innerHTML=S.users.filter(u=>u.active).map(u=>`<option value="${u.id}" ${u.id==S.me?'selected':''}>${E(u.name)} (${u.role})</option>`).join('');
+$('#q').hidden=$('#bell').hidden=inv();$('#title').textContent=P[page][0];$('#main').innerHTML=P[page][1]()}
+const done=m=>{if(m)S.act.unshift(`${me().name.split(' ')[0]} ${m}`);save();render()};
+function modal(title,body,onSave,extra=''){const d=$('#dlg');d.innerHTML=`<form method="dialog"><h2>${title}</h2>${body}<div class="bar2">${onSave?'<button value="ok">Save</button>':''}${extra}<button class="s" value="x" formnovalidate>Close</button></div></form>`;
+d.returnValue='';d.onclose=()=>{const f=new FormData(d.querySelector('form'));if(d.returnValue=='ok')onSave(Object.fromEntries(f));if(d.returnValue=='del'){S.tasks=S.tasks.filter(t=>t.id!=extra.match(/data-id="(\d+)"/)[1]);done('deleted a task')}};d.showModal()}
+const inp=(l,n,v='',t='text')=>`<label>${l}<input name="${n}" type="${t}" value="${E(v)}" required></label>`;
+const area=(l,n,v='',req='required')=>`<label>${l}<textarea name="${n}" rows="3" ${req}>${E(v)}</textarea></label>`;
+const sel=(l,n,o,v)=>`<label>${l}<select name="${n}">${o.map(([k,x])=>`<option value="${k}" ${k==v?'selected':''}>${E(x)}</option>`).join('')}</select></label>`;
+const same=a=>a.map(x=>[x,x]),people=keep=>S.users.filter(u=>u.id===keep||u.active&&u.role!='Investor').map(u=>[u.id,u.name+(u.active?'':' (deactivated)')]),dopts=()=>S.depts.map(d=>[d.id,d.name]);
+function task(id){const old=S.tasks.find(t=>t.id==id),t=old||{title:'',desc:'',who:S.me,dept:me().dept,pri:'Medium',due:day(7),status:'To Do',comments:[]};
+const com=old?'<h2>Comments</h2>'+msgs(t.comments):'';
+if(!can('edit'))return modal(E(t.title),`<p>${E(t.desc)}</p><p class="mut">${E(name(t.who))}, ${t.status}, due ${t.due}</p>${com}`);
+modal(old?'Edit task':'Create task',inp('Title','title',t.title)+area('Description','desc',t.desc,'')+sel('Assigned to','who',people(t.who),t.who)+sel('Department','dept',dopts(),t.dept)+sel('Priority','pri',same(['Low','Medium','High']),t.pri)+inp('Deadline','due',t.due,'date')+sel('Status','status',same(COLS),t.status)+com+(old?area('Add a comment','c','',''):''),v=>{const{c,...f}=v;f.who=+f.who;f.dept=+f.dept;const n=Object.assign(t,f);if(!old){n.id=Date.now();S.tasks.push(n)}if(c)n.comments.push({by:S.me,date:day(0),text:c});done(`${old?'updated':'created'} “${n.title}”`)},old&&admin()?`<button class="d" value="del" data-id="${t.id}" formnovalidate>Delete task</button>`:'')}
+function act(a){const[k,v]=a.split(':'),id=+v;
+if(k=='task'&&!inv())task(id);if(k=='new')task();
+if((k=='prev'||k=='next')&&can('edit')){const t=S.tasks.find(t=>t.id==id);t.status=COLS[COLS.indexOf(t.status)+(k=='next'?1:-1)];done(`moved “${t.title}” to ${t.status}`)}
+if(k=='filter')filter=v,render();if(k=='tab')tab=v,render();if(k=='view')dept=id,render();if(k=='back')dept=null,render();
+if(k=='toggle')S.users[id].active=!S.users[id].active,done();
+if(k=='dept'){const d=S.depts[v===''?-1:id];modal(d?'Edit department':'Create department',inp('Name','name',d?.name)+area('Short description','desc',d?.desc)+sel('Manager','mgr',people(d?.mgr),d?.mgr),f=>{f.mgr=+f.mgr;d?Object.assign(d,f):S.depts.push({id:S.depts.length,...f});done('saved a department')})}
+if(k=='user'){const u=v===''?null:S.users[id];modal(u?'Edit user':'Add user',inp('Name','name',u?.name)+(u?.id==S.me?'':sel('Role','role',same(ROLES),u?.role))+sel('Department','dept',dopts(),u?.dept),f=>{f.dept=+f.dept;u?Object.assign(u,f):S.users.push({id:S.users.length,active:true,...f});done('saved a user')})}
+if(k=='stage'&&admin())modal('Stage and milestones',inp('Current stage','stage',S.stage)+area('Completed milestones, one per line','miles',S.miles.join('\n'),''),f=>{S.stage=f.stage;S.miles=f.miles.split('\n').map(x=>x.trim()).filter(Boolean);done('updated the project stage')});
+if(k=='ask')modal('Ask the project team',area('Your question','text'),f=>{S.qs.unshift({by:S.me,date:day(0),text:f.text,replies:[]});done('asked a question')});
+if(k=='reply')modal('Reply',area('Your answer','text'),f=>{S.qs[id].replies.push({by:S.me,date:day(0),text:f.text});done('answered a question')});
+if(k=='write')modal('Write report',inp('Title','title')+area('Recent achievements','ach')+area('Problems and risks','risk'),f=>{S.reports.unshift({id:S.reports.length,date:day(0),comments:[],...f});done('published a report')});
+if(k=='report'){const r=S.reports.find(r=>r.id==id);modal(E(r.title),`<p class="mut">${r.date}</p><b>Achievements</b><p>${E(r.ach)}</p><b>Problems and risks</b><p>${E(r.risk)}</p><h2>Comments</h2>${msgs(r.comments)}${area('Add a comment','text','','')}`,f=>{if(f.text){r.comments.push({by:S.me,date:day(0),text:f.text});done('commented on a report')}})}}
+addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)act(b.dataset.a)});
+addEventListener('keydown',e=>{if(e.key=='Enter'&&e.target.matches('div[data-a]'))act(e.target.dataset.a)});
+addEventListener('change',e=>{const p=e.target.dataset.perm;if(p){const[r,k]=p.split(':');S.perms[r][k]=e.target.checked;done()}if(e.target.id=='me'){S.me=+e.target.value;dept=null;done()}});
+addEventListener('dragstart',e=>e.dataTransfer.setData('text',e.target.dataset.id));
+addEventListener('dragover',e=>{if(e.target.closest('[data-col]'))e.preventDefault()});
+addEventListener('drop',e=>{const c=e.target.closest('[data-col]'),t=S.tasks.find(t=>t.id==e.dataTransfer.getData('text'));if(c&&t&&can('edit')){e.preventDefault();t.status=c.dataset.col;done(`moved “${t.title}” to ${t.status}`)}});
+$('#q').oninput=render;
+$('#bell').onclick=()=>modal('Notifications',list(S.act.slice(0,8)));
+addEventListener('hashchange',()=>{page=P[location.hash.slice(1)]?location.hash.slice(1):'dashboard';dept=null;render()});
+if(P[location.hash.slice(1)])page=location.hash.slice(1);
+render();
+</script>
+</body>
+</html>
